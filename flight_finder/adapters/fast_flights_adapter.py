@@ -96,9 +96,10 @@ class FastFlightsAdapter(FlightSearchAdapter):
             return None
         
         # Extract flight details
-        airline = getattr(best_flight, 'airline', None) or "Unknown"
-        departure_time = getattr(best_flight, 'departure_time', None) or ""
-        arrival_time = getattr(best_flight, 'arrival_time', None) or ""
+        # fast-flights uses 'name' for airline, 'departure'/'arrival' for times
+        airline = getattr(best_flight, 'name', None) or "Unknown"
+        departure_time = getattr(best_flight, 'departure', None) or ""
+        arrival_time = getattr(best_flight, 'arrival', None) or ""
         duration = self._parse_duration(getattr(best_flight, 'duration', None) or "0h 0m")
         stops = getattr(best_flight, 'stops', 0)
         if isinstance(stops, str):
@@ -133,24 +134,24 @@ class FastFlightsAdapter(FlightSearchAdapter):
             return float('inf')
 
     def _parse_duration(self, duration_str) -> int:
-        """Parse duration string like '14h 45m' to minutes."""
+        """Parse duration string like '14h 45m' or '13 hr 5 min' to minutes."""
         if duration_str is None:
             return 0
         if isinstance(duration_str, (int, float)):
             return int(duration_str)
-        
+
         total_minutes = 0
-        
-        # Match hours
-        hours_match = re.search(r'(\d+)\s*h', str(duration_str), re.IGNORECASE)
+
+        # Match hours (handles both "14h" and "13 hr")
+        hours_match = re.search(r'(\d+)\s*h(?:r|ours?)?', str(duration_str), re.IGNORECASE)
         if hours_match:
             total_minutes += int(hours_match.group(1)) * 60
-        
-        # Match minutes
-        mins_match = re.search(r'(\d+)\s*m', str(duration_str), re.IGNORECASE)
+
+        # Match minutes (handles both "45m" and "5 min")
+        mins_match = re.search(r'(\d+)\s*m(?:in|inutes?)?', str(duration_str), re.IGNORECASE)
         if mins_match:
             total_minutes += int(mins_match.group(1))
-        
+
         return total_minutes
 
     def _parse_stops(self, stops_str) -> int:

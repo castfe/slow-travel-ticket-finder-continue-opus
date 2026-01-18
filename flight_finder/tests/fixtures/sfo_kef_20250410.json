@@ -1,0 +1,12 @@
+{
+    "origin": "SFO",
+    "destination": "KEF",
+    "date": "2025-04-10",
+    "price_per_person": 189.0,
+    "airline": "Icelandair",
+    "departure_time": "4:30 PM",
+    "arrival_time": "6:15 AM+1",
+    "duration_minutes": 465,
+    "stops": 0,
+    "flight_number": "FI681"
+}

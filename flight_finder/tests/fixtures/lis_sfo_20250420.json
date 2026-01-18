@@ -1,0 +1,12 @@
+{
+    "origin": "LIS",
+    "destination": "SFO",
+    "date": "2025-04-20",
+    "price_per_person": 420.0,
+    "airline": "TAP Portugal",
+    "departure_time": "10:15 AM",
+    "arrival_time": "2:30 PM",
+    "duration_minutes": 915,
+    "stops": 1,
+    "flight_number": "TP236"
+}

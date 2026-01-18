@@ -1,0 +1,12 @@
+{
+    "origin": "KEF",
+    "destination": "LIS",
+    "date": "2025-04-13",
+    "price_per_person": 142.0,
+    "airline": "Icelandair",
+    "departure_time": "8:00 AM",
+    "arrival_time": "1:30 PM",
+    "duration_minutes": 210,
+    "stops": 0,
+    "flight_number": "FI502"
+}

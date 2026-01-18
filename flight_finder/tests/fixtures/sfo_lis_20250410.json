@@ -1,0 +1,12 @@
+{
+    "origin": "SFO",
+    "destination": "LIS",
+    "date": "2025-04-10",
+    "price_per_person": 450.0,
+    "airline": "TAP Portugal",
+    "departure_time": "6:45 PM",
+    "arrival_time": "12:30 PM+1",
+    "duration_minutes": 885,
+    "stops": 1,
+    "flight_number": "TP237"
+}

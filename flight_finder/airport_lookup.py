@@ -104,59 +104,103 @@ def load_airports() -> List[Dict]:
     return airports
 
 
-def find_airports_near_city(city_name: str, radius_miles: int = 50) -> List[Dict]:
+def find_airports_near_city(city_name: str, radius_miles: int = 50, interactive: bool = True) -> List[Dict]:
     """
     Find airports within radius of a city.
-    
-    Searches by municipality name (case-insensitive partial match).
-    
+
+    Searches by municipality name with smart matching:
+    - Exact matches are prioritized over partial matches
+    - When multiple cities match, user can select which one
+
     Args:
         city_name: City name to search for
         radius_miles: Search radius in miles
-        
+        interactive: If True, prompt user to disambiguate multiple cities
+
     Returns:
         List of airports with distance information, sorted by distance
     """
     airports = load_airports()
-    
+
     city_lower = city_name.lower().strip()
-    
-    # First, find airports that match the city name
-    matching_airports = []
-    
+
+    # Find airports that match the city name or airport name
+    exact_matches = []
+    partial_matches = []
+
     for airport in airports:
         airport_city = airport.get('city', '').lower()
         airport_name = airport.get('name', '').lower()
-        
-        # Check if city name matches
-        if city_lower in airport_city or city_lower in airport_name:
-            matching_airports.append(airport)
-    
+
+        # Exact match on city (case-insensitive)
+        if airport_city == city_lower:
+            exact_matches.append(airport)
+        # Partial match on city or name (contains the search term)
+        elif city_lower in airport_city or city_lower in airport_name:
+            partial_matches.append(airport)
+
+    # Prioritize exact matches
+    matching_airports = exact_matches if exact_matches else partial_matches
+
     if not matching_airports:
         return []
-    
-    # Use the first matching airport's coordinates as the center
-    center_lat = matching_airports[0]['lat']
-    center_lon = matching_airports[0]['lon']
-    
+
+    # Group airports by city to detect ambiguity
+    cities_map = {}
+    for airport in matching_airports:
+        city_key = f"{airport['city']}, {airport['country']}"
+        if city_key not in cities_map:
+            cities_map[city_key] = []
+        cities_map[city_key].append(airport)
+
+    # If multiple distinct cities match, let user choose
+    center_airport = None
+    if len(cities_map) > 1 and interactive:
+        print(f"\nMultiple cities found matching '{city_name}':")
+        city_options = list(cities_map.keys())
+
+        for i, city_key in enumerate(city_options, 1):
+            airport_codes = ', '.join([a['code'] for a in cities_map[city_key][:3]])
+            print(f"  [{i}] {city_key} ({airport_codes})")
+
+        while True:
+            try:
+                choice = input(f"Select city [1-{len(city_options)}] or [0] to cancel: ").strip()
+                idx = int(choice)
+                if idx == 0:
+                    return []
+                if 1 <= idx <= len(city_options):
+                    selected_city = city_options[idx - 1]
+                    center_airport = cities_map[selected_city][0]
+                    break
+                print(f"Please enter a number between 1 and {len(city_options)}")
+            except (ValueError, KeyboardInterrupt):
+                return []
+    else:
+        # Use the first matching airport as center
+        center_airport = matching_airports[0]
+
+    center_lat = center_airport['lat']
+    center_lon = center_airport['lon']
+
     # Find all airports within radius of that center
     nearby = []
-    
+
     for airport in airports:
         distance = haversine_miles(
             center_lat, center_lon,
             airport['lat'], airport['lon']
         )
-        
+
         if distance <= radius_miles:
             nearby.append({
                 **airport,
                 'distance_miles': round(distance, 1)
             })
-    
+
     # Sort by distance
     nearby.sort(key=lambda x: x['distance_miles'])
-    
+
     return nearby
 
 

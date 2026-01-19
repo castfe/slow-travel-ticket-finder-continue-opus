@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Read()",
+      "Write()",
+      "Edit",
+      "Grep",
+      "Glob",
+      "Bash(*)",
+      "mcp__MCP_DOCKER__mcp-exec",
+      "mcp__MCP_DOCKER__browser_navigate",
+      "mcp__MCP_DOCKER__browser_snapshot",
+      "mcp__MCP_DOCKER__browser_evaluate",
+      "mcp__MCP_DOCKER__mcp-add",
+      "mcp__MCP_DOCKER__code-mode",
+      "mcp__MCP_DOCKER__maps_geocode",
+      "mcp__MCP_DOCKER__browser_click",
+      "mcp__MCP_DOCKER__browser_wait_for"
+    ],
+    "deny": []
+  },
+  "defaultMode": "default"
+}

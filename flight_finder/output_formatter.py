@@ -3,6 +3,7 @@
 import csv
 from datetime import datetime
 from typing import List
+from urllib.parse import quote_plus
 
 from models import Itinerary, FlightResult
 
@@ -95,14 +96,17 @@ def build_itinerary_url(itinerary: Itinerary) -> str:
     route_parts = []
     for leg in legs:
         f = leg.flight
-        route_parts.append(f"{f.origin}-{f.destination} on {f.date}")
+        route_parts.append(f"{f.origin} to {f.destination} on {f.date}")
 
     # Create a descriptive URL that Google can parse
-    route_query = ", then ".join(route_parts)
-    route_query = route_query.replace(" ", "+")
+    # Join all legs with "then" as a natural language query
+    route_query = " then ".join(route_parts)
+
+    # Properly URL-encode the query
+    encoded_query = quote_plus(route_query)
 
     # Use the general search with route query
-    return f"https://www.google.com/travel/flights?q={route_query}"
+    return f"https://www.google.com/travel/flights?q={encoded_query}"
 
 
 def format_deal_found(itinerary: Itinerary, is_new_best: bool = False) -> str:

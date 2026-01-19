@@ -779,9 +779,17 @@ def main():
     search_logger = SearchLogger()
     search_logger.log_search_params(params)
     
-    # Use mock adapter for testing, real adapter for production
-    # adapter = MockAdapter()  # For testing
-    adapter = FastFlightsAdapter()  # For production
+    # Choose adapter based on your needs:
+    #
+    # Option 1: Fast but less accurate (HTTP requests, ~2-3 seconds per search)
+    adapter = FastFlightsAdapter()
+    #
+    # Option 2: Slower but most accurate (Playwright browser, waits 10s, scrapes "Cheapest" tab)
+    # from adapters import PlaywrightCheapestAdapter
+    # adapter = PlaywrightCheapestAdapter(wait_time=10.0, headless=True)
+    #
+    # Option 3: Mock data for testing
+    # adapter = MockAdapter()
     
     searcher = RateLimitedSearcher(adapter, cache, logger=search_logger)
     checkpoint = CheckpointManager()

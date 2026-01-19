@@ -51,6 +51,8 @@ env/
 .coverage
 htmlcov/
 test_cache.json
+*.png
+debug_screenshots/
 
 # OS
 .DS_Store

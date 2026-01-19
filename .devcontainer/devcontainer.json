@@ -1,7 +1,9 @@
 {
   "name": "Flight Finder Python",
   "image": "mcr.microsoft.com/devcontainers/python:3.11",
-  
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway"
+  ],
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "installZsh": true,
@@ -13,9 +15,11 @@
     },
     "ghcr.io/devcontainers/features/git:1": {
       "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
     }
   },
-
   "customizations": {
     "vscode": {
       "extensions": [
@@ -49,24 +53,18 @@
       }
     }
   },
-
-  "postCreateCommand": "pip install --upgrade pip && cd flight_finder && pip install -r requirements.txt && pip install pytest black isort ruff",
-
+  "postCreateCommand": "pip install --upgrade pip && cd flight_finder && pip install -r requirements.txt && pip install pytest black isort ruff && npm install -g @anthropic-ai/claude-code",
   "remoteUser": "vscode",
-
   "forwardPorts": [],
-
   "mounts": [
     "source=${localWorkspaceFolder}/flight_finder/data,target=/workspaces/${localWorkspaceFolderBasename}/flight_finder/data,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/flight_finder/logs,target=/workspaces/${localWorkspaceFolderBasename}/flight_finder/logs,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/flight_finder/checkpoints,target=/workspaces/${localWorkspaceFolderBasename}/flight_finder/checkpoints,type=bind,consistency=cached"
   ],
-
   "containerEnv": {
     "PYTHONUNBUFFERED": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
   },
-
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind,consistency=cached",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}"
 }
